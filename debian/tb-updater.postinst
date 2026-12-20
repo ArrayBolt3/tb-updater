@@ -24,6 +24,10 @@ true "
 #####################################################################
 "
 
+create_tb_updater_user_account() {
+   adduser --home /var/lib/tb-updater/work --quiet --system --group tb-updater || true
+}
+
 tb_resolv_conf_debugging() {
    log notice "tb_resolv_conf_debugging: start"
 
@@ -148,8 +152,7 @@ true "tb_disable_anon_ws_dns_conf: ${tb_disable_anon_ws_dns_conf:-}"
 
 case "${1:-}" in
    configure)
-      ## The tb-updater account is created in the preinst (before privleapd
-      ## validates the persistent-users carve-out at its configure).
+      create_tb_updater_user_account
       download
       ## Weave the tb-home-exec pam profile into the session stack.
       pam-auth-update --package
