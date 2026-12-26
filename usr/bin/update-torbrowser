@@ -173,6 +173,9 @@ tb_error_handler() {
    local exit_code="$?"
    trap "" ERR
 
+   local bash_command_sanitized
+   bash_command_sanitized="$(printf '%s\n' "${BASH_COMMAND}" | sanitize-string --no-block -- nolimit)"
+
    local MSG="<p>###########################################################
 <br>## ${SCRIPTNAME} script bug.
 <br>## No panic. Nothing is broken. Just some rare condition
@@ -183,7 +186,7 @@ tb_error_handler() {
 <br>## Please report this bug!
 <br>##
 <br>## who_ami: <code>${who_ami}</code>
-<br>## BASH_COMMAND: <code>${BASH_COMMAND}</code>
+<br>## BASH_COMMAND: <code>${bash_command_sanitized}</code>
 <br>## exit_code: <code>${exit_code}</code>
 <br>##
 <br>## output_opts: <code>${output_opts[*]}</code>
@@ -1248,10 +1251,10 @@ tb_connectivity_checks_curl() {
 
    ## Check if curl failed.
    if [ ! "${curl_exit_code:-}" = "0" ]; then
-      MSG="<p>${curl_download_target_url} could not be reached.</p>
+      MSG="<p>$(sanitize-string -- nolimit "${curl_download_target_url}") could not be reached.</p>
 
 <p>Possible reasons:
-<br>- ${TBB_REMOTE_FOLDER} is down
+<br>- $(sanitize-string -- nolimit "${TBB_REMOTE_FOLDER}") is down
 <br>- download location changed</p>
 
 <p>Please check: <blockquote>Start menu -> System -> systemcheck
@@ -1709,7 +1712,7 @@ ${tb_notify_details}"
    ## Check if curl failed.
    if [ ! "${curl_exit_code:-}" = "0" ]; then
       download_fail_help_set
-      MSG="<p>Failed to download: ${curl_download_target_url}</p>
+      MSG="<p>Failed to download: $(sanitize-string -- nolimit "${curl_download_target_url}")</p>
 
 <p>${DOWNLOAD_FAIL_HELP}</p>
 
