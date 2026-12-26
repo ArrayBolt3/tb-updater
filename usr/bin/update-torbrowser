@@ -654,8 +654,8 @@ output_gui() {
    [[ -v TB_USE_MSGCOLLECTOR ]] || TB_USE_MSGCOLLECTOR=""
    [[ -v outputfunc_verbose ]] || outputfunc_verbose=""
    if [ "${TB_USE_MSGCOLLECTOR:-}" = "false" ]; then
-      while true; do
-         case $1 in
+      while [ "$#" -gt 0 ]; do
+         case "$1" in
             --messagex)
                ## Only show --messagecli. Skip --messagex.
                true "${FUNCNAME[0]}: --messagex END"
@@ -664,10 +664,9 @@ output_gui() {
             --message)
                MSG="$2"
                shift 2
-               break
                ;;
             *)
-               break
+               shift
                ;;
          esac
       done
@@ -2105,7 +2104,7 @@ Unless you are downgrading, you should abort now and try again later!"
 Unless you are re-installing the same version, you should abort now and try again later!"
          type="warning"
       else
-         error "last_used_sig_creation_unixtime ${last_used_sig_creation_unixtime} \
+         log error "last_used_sig_creation_unixtime ${last_used_sig_creation_unixtime} \
 neither -lt, -gt nor equals sig_creation_unixtime ${sig_creation_unixtime}"
          signature_freshness_msg="Signature freshness comparison unavailable."
          type="error"
@@ -2136,7 +2135,7 @@ neither -lt, -gt nor equals sig_creation_unixtime ${sig_creation_unixtime}"
          ;;
       *)
          signature_creation_msg="Signature creation age details are unavailable."
-         error "sig_freshness_detail is neither slow, nor current, it is: '${sig_freshness_detail}'"
+         log error "sig_freshness_detail is neither slow, nor current, it is: '${sig_freshness_detail}'"
          return 1
          ;;
    esac
